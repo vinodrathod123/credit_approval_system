@@ -1,0 +1,41 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: credit_user
+      POSTGRES_PASSWORD: credit_pass
+      POSTGRES_DB: credit_db
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - creditnet
+
+  web:
+    build: ./web
+    command: sh -c "python manage.py migrate --noinput && gunicorn credit_project.wsgi:application --bind 0.0.0.0:8000"
+    volumes:
+      - ./web:/code
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    environment:
+      - DATABASE_HOST=db
+      - DATABASE_NAME=credit_db
+      - DATABASE_USER=credit_user
+      - DATABASE_PASSWORD=credit_pass
+      - DATABASE_PORT=5432
+      - SECRET_KEY=replace-me-with-secure-key
+      - DEBUG=1
+      - DJANGO_SUPERUSER_USERNAME=admin
+      - DJANGO_SUPERUSER_EMAIL=admin@example.com
+      - DJANGO_SUPERUSER_PASSWORD=adminpass
+    networks:
+      - creditnet
+
+volumes:
+  pgdata:
+
+networks:
+  creditnet:
